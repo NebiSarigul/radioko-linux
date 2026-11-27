@@ -1,0 +1,70 @@
+# radioko for Linux: the snap, built and run silently. Move this file to .github/workflows/.
+# Publishing is by hand only (Actions → snap → Run workflow → a channel), after the owner has registered the name and
+# stored SNAPCRAFT_STORE_CREDENTIALS (snapcraft export-login) as a repository secret.
+name: snap
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Publish to this Snap Store channel (none: build and test only)'
+        type: choice
+        options: [none, edge, beta, candidate, stable]
+        default: none
+
+jobs:
+  snap:
+    runs-on: ubuntu-24.04
+    outputs:
+      file: ${{ steps.build.outputs.snap }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: snapcore/action-build@v1
+        id: build
+      - name: Install the snap with its GNOME platform
+        run: |
+          sudo snap install gnome-46-2404 mesa-2404
+          sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
+          sudo snap connect radioko:gnome-46-2404 gnome-46-2404 || true
+          sudo snap connect radioko:gpu-2404 mesa-2404:gpu-2404 || true
+          snap connections radioko
+      - name: The snap, silent (checks and screenshots)
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          NO_AT_BRIDGE: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth dbus dbus-x11 ffmpeg imagemagick
+          # (a strict snap writes only in its own folders: the results go to ~/snap/radioko/common)
+          out="$HOME/snap/radioko/common/selftest"
+          mkdir -p "$out"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" tests/selftest.sh "$out/fake" fake snap run radioko
+          RADIOKO_SELFTEST_STATION=us/kexp dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
+            tests/selftest.sh "$out/real" real snap run radioko
+          mkdir -p out && cp -r "$out"/fake "$out"/real out/
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: snap
+          path: |
+            ${{ steps.build.outputs.snap }}
+            out/**/*.png
+            out/**/result.json
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.channel != 'none'
+    needs: snap
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: snap
+      - uses: snapcore/action-publish@v1
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ needs.snap.outputs.file }}
+          release: ${{ inputs.channel }}

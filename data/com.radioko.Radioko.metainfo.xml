@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.radioko.Radioko</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>radioko</name>
+  <summary>Live radio from around the world</summary>
+  <description>
+    <p>
+      radioko plays live radio stations from around the world. Pick a country and listen to the stations radioko features
+      there, or search them by name, city, genre or frequency.
+    </p>
+    <p>
+      radioko checks every station's stream each night. The app plays the stations' own streams, needs no account and shows
+      no ads.
+    </p>
+    <ul>
+      <li>The featured stations of each country radioko covers</li>
+      <li>Search by name, city, genre or frequency</li>
+      <li>Favorites and recently played stations, kept on this computer</li>
+      <li>Media keys and the desktop's sound controls</li>
+      <li>The song playing, where the station sends it</li>
+      <li>A sleep timer</li>
+      <li>In 40 languages</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.radioko.Radioko.desktop</launchable>
+  <provides>
+    <binary>radioko</binary>
+  </provides>
+  <developer id="com.radioko">
+    <name>radioko</name>
+  </developer>
+  <url type="homepage">https://radioko.com</url>
+  <url type="contact">https://radioko.com/contact/</url>
+  <url type="bugtracker">https://radioko.com/contact/</url>
+  <update_contact>info@radioko.com</update_contact>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+  <branding>
+    <color type="primary" scheme_preference="light">#fed7aa</color>
+    <color type="primary" scheme_preference="dark">#9a3412</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <keywords>
+    <keyword>radio</keyword>
+    <keyword>internet radio</keyword>
+    <keyword>stations</keyword>
+    <keyword>FM</keyword>
+    <keyword>music</keyword>
+    <keyword>news</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A country's featured stations, one of them playing</caption>
+      <image>https://radioko.com/app/linux/1.0.0/playing.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search by name, city, genre or frequency</caption>
+      <image>https://radioko.com/app/linux/1.0.0/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Stations from the countries radioko covers</caption>
+      <image>https://radioko.com/app/linux/1.0.0/countries.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A narrow window, as on a phone</caption>
+      <image>https://radioko.com/app/linux/1.0.0/narrow.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.0" date="2026-11-28">
+      <description>
+        <p>
+          The first version for Linux: the featured stations of each country radioko covers, search, favorites, recently
+          played stations, the media keys and a sleep timer.
+        </p>
+      </description>
+    </release>
+  </releases>
+</component>

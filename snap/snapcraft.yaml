@@ -1,0 +1,66 @@
+# radioko for Linux as a snap (snapcraft, or the CI's snapcore/action-build). The same meson build as the Flatpak; the
+# GNOME platform snap gives GTK 4 and libadwaita, this snap adds Python, its GObject bindings and the GStreamer plugins
+# radio streams need (HLS in MPEG-TS, AAC; WebP logos through GStreamer where gdk-pixbuf cannot read them).
+name: radioko
+base: core24
+adopt-info: radioko
+title: radioko
+summary: Live radio from around the world
+license: GPL-3.0-or-later
+website: https://radioko.com
+contact: https://radioko.com/contact/
+issues: https://radioko.com/contact/
+icon: snap/gui/radioko.png
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+# MPRIS: the media keys and the desktop's sound menu (no `name`: the bus name is org.mpris.MediaPlayer2.radioko)
+slots:
+  mpris:
+    interface: mpris
+
+apps:
+  radioko:
+    command: usr/bin/radioko
+    desktop: usr/share/applications/com.radioko.Radioko.desktop
+    common-id: com.radioko.Radioko
+    extensions: [gnome]
+    plugs:
+      - network
+      - audio-playback
+    slots:
+      - mpris
+    environment:
+      PYTHONPATH: $SNAP/usr/lib/python3/dist-packages
+
+parts:
+  radioko:
+    plugin: meson
+    source: .
+    meson-parameters:
+      - --prefix=/usr
+      - --buildtype=release
+    parse-info:
+      - usr/share/metainfo/com.radioko.Radioko.metainfo.xml
+    stage-packages:
+      - python3
+      - python3-gi
+      - gir1.2-gstreamer-1.0
+      - gir1.2-gst-plugins-base-1.0
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-libav
+    stage:
+      # GLib and its typelibs come from the GNOME platform snap as one matched set with its GTK
+      - -usr/lib/*/libglib-2.0.so*
+      - -usr/lib/*/libgobject-2.0.so*
+      - -usr/lib/*/libgio-2.0.so*
+      - -usr/lib/*/libgmodule-2.0.so*
+      - -usr/lib/*/libgthread-2.0.so*
+      - -usr/lib/*/girepository-1.0/GLib-2.0.typelib
+      - -usr/lib/*/girepository-1.0/GObject-2.0.typelib
+      - -usr/lib/*/girepository-1.0/Gio-2.0.typelib
+      - -usr/lib/*/girepository-1.0/GModule-2.0.typelib

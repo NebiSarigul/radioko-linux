@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=radioko
+Comment=Live radio from around the world
+Exec=radioko
+Icon=com.radioko.Radioko
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;Player;
+Keywords=radio;internet radio;stations;FM;AM;stream;music;news;
+StartupNotify=true
+StartupWMClass=com.radioko.Radioko
+DBusActivatable=false
+X-Purism-FormFactor=Workstation;Mobile;

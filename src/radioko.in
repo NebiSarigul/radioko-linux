@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+# radioko for Linux: the launcher (meson writes the install paths into it).
+import sys
+
+pkgdatadir = '@pkgdatadir@'
+sys.path.insert(1, pkgdatadir)
+
+if __name__ == '__main__':
+    from radioko import main
+    status = main.main('@VERSION@', pkgdatadir)
+    sys.exit(status)

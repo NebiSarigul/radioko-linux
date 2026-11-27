@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+builddir/
+.flatpak-builder/
+repo/
+out/
+*.flatpak
+*.snap
+parts/
+stage/
+prime/

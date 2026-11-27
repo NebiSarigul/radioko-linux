@@ -1,0 +1,32 @@
+# radioko for Linux as a Flatpak, built from this folder (CI and local builds):
+#   flatpak run --command=flathub-build org.flatpak.Builder --install com.radioko.Radioko.yml
+# Flathub's own manifest pins a tag and its commit of the public repository instead of `type: dir` (see README.md).
+id: com.radioko.Radioko
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: radioko
+finish-args:
+  # radioko.com's station lists and the stations' streams
+  - --share=network
+  # the window
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # the sound
+  - --socket=pulseaudio
+modules:
+  - name: radioko
+    buildsystem: meson
+    run-tests: true
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .flatpak-builder
+          - .git
+          - build
+          - builddir
+          - repo
+          - out

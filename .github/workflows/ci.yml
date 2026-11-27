@@ -1,0 +1,47 @@
+# radioko for Linux: tests on every push. Move this file to .github/workflows/ in the public repository.
+# The rules and the search (held to radioko.com's own search), the desktop file and the metainfo, then the app itself from
+# this source tree in a virtual screen, silent: GStreamer's fakesink, muted, every stream silence from tests/fakeserver.py.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GTK, libadwaita, GStreamer and the validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gstreamer-1.0 \
+            gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-libav xvfb xauth dbus dbus-x11 at-spi2-core appstream desktop-file-utils meson ninja-build ffmpeg \
+            imagemagick fonts-cantarell
+      - name: Build and unit tests (rules, search, desktop file, metainfo)
+        run: |
+          meson setup build
+          meson test -C build --print-errorlogs
+      - name: The app, silent, against the local stand-in
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          NO_AT_BRIDGE: '1'
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" tests/selftest.sh "$PWD/out/native-fake" fake
+      - name: The app, silent, on radioko.com's lists (streams and the play counter replaced by the stand-in)
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          NO_AT_BRIDGE: '1'
+          RADIOKO_SELFTEST_STATION: us/kexp
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" tests/selftest.sh "$PWD/out/native-real" real
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: native-selftest
+          path: |
+            out/**/*.png
+            out/**/result.json
