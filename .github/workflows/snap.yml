@@ -41,8 +41,15 @@ jobs:
           # (a strict snap writes only in its own folders: the results go to ~/snap/radioko/common)
           out="$HOME/snap/radioko/common/selftest"
           mkdir -p "$out"
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" tests/selftest.sh "$out/fake" fake snap run radioko
-          RADIOKO_SELFTEST_STATION=us/kexp dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
+          # (snap run needs the user's own systemd session for its cgroup: a private dbus-run-session bus has no
+          # systemd1, and snapd then refuses "is not a snap cgroup"; the runner's user manager, lingering, has it)
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          for i in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          xvfb-run -a -s "-screen 0 1280x800x24" systemd-run --user --scope --quiet --setenv=DISPLAY \
+            tests/selftest.sh "$out/fake" fake snap run radioko
+          RADIOKO_SELFTEST_STATION=us/kexp xvfb-run -a -s "-screen 0 1280x800x24" systemd-run --user --scope --quiet \
             tests/selftest.sh "$out/real" real snap run radioko
           mkdir -p out && cp -r "$out"/fake "$out"/real out/
       - uses: actions/upload-artifact@v5
