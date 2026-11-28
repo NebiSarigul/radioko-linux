@@ -64,3 +64,15 @@ parts:
       - -usr/lib/*/girepository-1.0/GObject-2.0.typelib
       - -usr/lib/*/girepository-1.0/Gio-2.0.typelib
       - -usr/lib/*/girepository-1.0/GModule-2.0.typelib
+
+  # Everything the GNOME platform snap already has goes out of this one, so its GTK, GLib, Pango and the rest load as one
+  # matched set (staged copies from the archive shadowed them: "assert g_type != TYPE_NONE" in the Gdk overrides).
+  cleanup:
+    after: [radioko]
+    plugin: nil
+    build-snaps: [gnome-46-2404]
+    override-prime: |
+      set -eux
+      for snap in gnome-46-2404; do
+        cd "/snap/$snap/current" && find . -type f,l -exec rm -f "$CRAFT_PRIME/{}" "$CRAFT_PRIME/usr/{}" \;
+      done
