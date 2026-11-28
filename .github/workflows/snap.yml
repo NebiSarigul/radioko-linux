@@ -29,6 +29,9 @@ jobs:
           sudo snap connect radioko:gnome-46-2404 gnome-46-2404 || true
           sudo snap connect radioko:gpu-2404 mesa-2404:gpu-2404 || true
           snap connections radioko
+          # (which Python and PyGObject the snap will use)
+          ls -d /snap/radioko/current/gnome-platform/usr/lib/python3*/ /snap/radioko/current/gnome-platform/usr/lib/python3/dist-packages/gi 2>&1 || true
+          ls /snap/radioko/current/usr/lib/python3/dist-packages 2>&1 | head || true
       - name: The snap, silent (checks and screenshots)
         env:
           GDK_BACKEND: x11

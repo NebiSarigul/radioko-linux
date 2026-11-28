@@ -35,7 +35,9 @@ apps:
     slots:
       - mpris
     environment:
-      PYTHONPATH: $SNAP/usr/lib/python3/dist-packages
+      # (Python and PyGObject are the GNOME platform snap's own, matched with its GTK; a staged python3-gi from the
+      # archive mixed with them broke the Gdk overrides: "assert g_type != TYPE_NONE")
+      PYTHONPATH: $SNAP/gnome-platform/usr/lib/python3/dist-packages:$SNAP/usr/lib/python3/dist-packages
 
 parts:
   radioko:
@@ -47,8 +49,6 @@ parts:
     parse-info:
       - usr/share/metainfo/com.radioko.Radioko.metainfo.xml
     stage-packages:
-      - python3
-      - python3-gi
       - gir1.2-gstreamer-1.0
       - gir1.2-gst-plugins-base-1.0
       - gstreamer1.0-plugins-bad
