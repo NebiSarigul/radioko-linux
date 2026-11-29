@@ -2,8 +2,8 @@
 # site/app.js and the browser extension's extension/offscreen.js): a station's streams tried in order (its own, then its
 # other qualities), HTTPS only, a stream on a port other than 443 sent to the relay's copy after 6 s without an answer, HLS
 # by GStreamer itself, a short file where a live stream should be not counted as sound, a stream that played and dropped
-# connected again (up to 5 times), a fade-in from silence, and the play counted at Radio Browser once per press when
-# sound comes. Audio only: video and subtitles in a stream are never decoded.
+# connected again (up to 5 times), a fade-in from silence, and the play counted once per press when sound comes (for
+# recently played; no play is reported to anyone since 29 Nov 2026). Audio only: video and subtitles in a stream are never decoded.
 import os
 import time
 
@@ -12,7 +12,7 @@ import gi
 gi.require_version('Gst', '1.0')
 from gi.repository import Gio, GLib, GObject, Gst  # noqa: E402
 
-from . import net, rules  # noqa: E402
+from . import rules  # noqa: E402
 
 STEADY = 15      # seconds of sound after which a stream that dropped plays again for real
 QUICK = 4        # drops in a row, each after less sound than that: the stream is given up
@@ -367,9 +367,6 @@ class Player(GObject.Object):
             return
         self.press_ok = True
         self.emit('played', self.st)
-        # Radio Browser hears of the play (its terms); a station of radioko's own registry has a version-7 id it does not know
-        if rules.counts_at_radio_browser(self.st):
-            net.ping(rules.RB_CLICK + self.st['uuid'])
 
     def _waiting(self):
         """Stuck after it had played: connect again after 3 s without data (a stream still receiving data gets up to 10 s)."""

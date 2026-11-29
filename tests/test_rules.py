@@ -59,10 +59,14 @@ class Streams(unittest.TestCase):
         bad_logo = rules.clean_station({'slug': 'de/a', 'name': 'x', 'stream': 'https://x.example/s', 'logo': 'https://evil.example/l.png'})
         self.assertEqual(bad_logo['logo'], '')
 
-    def test_radio_browser_click(self):
-        self.assertTrue(rules.counts_at_radio_browser({'uuid': '510aeeac-e7a0-41c2-aea2-e572e811ffe7'}))
-        self.assertFalse(rules.counts_at_radio_browser({'uuid': '019a1b2c-3d4e-7f00-8a00-0123456789ab'}))
-        self.assertFalse(rules.counts_at_radio_browser({'uuid': ''}))
+    def test_no_play_reported(self):
+        # owner, 29 Nov 2026: no play is reported to Radio Browser (or anyone); nothing in the app names its counter
+        self.assertFalse(hasattr(rules, 'RB_CLICK') or hasattr(rules, 'counts_at_radio_browser'))
+        src = os.path.dirname(os.path.abspath(rules.__file__))
+        for f in sorted(os.listdir(src)):
+            if f.endswith('.py') and f != 'selftest.py':  # (the self-test names it to check that nothing goes there)
+                with open(os.path.join(src, f), encoding='utf-8') as fh:
+                    self.assertNotIn('radio-browser.info', fh.read(), f)
 
     def test_page_url(self):
         self.assertEqual(rules.page_url('us/kexp'), 'https://radioko.com/us/kexp/')

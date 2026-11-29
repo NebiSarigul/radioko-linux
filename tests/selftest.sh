@@ -2,7 +2,8 @@
 # radioko for Linux: the silent self-test (src/radioko/selftest.py) against a local stand-in (tests/fakeserver.py).
 #   tests/selftest.sh <out dir> [fake|real] [command to start the app ...]
 # fake (default): the stand-in's lists and silent streams. real: radioko.com's lists and logos (the store screenshots), every
-# stream replaced by the stand-in's silence and Radio Browser's counter by the stand-in's, so no real play is counted.
+# stream replaced by the stand-in's silence. The app reports no play to anyone (the self-test checks it asks nothing of
+# Radio Browser).
 # The command defaults to this source tree (tools/dev.py); the workflows pass "flatpak run ..." or "snap run radioko".
 # Nothing is heard: the app plays into GStreamer's fakesink, muted, and every stream is silence.
 set -eu
@@ -26,7 +27,7 @@ while [ ! -s "$ready" ]; do
   sleep 0.1
 done
 port=$(cat "$ready")
-export RADIOKO_SELFTEST="$out" RADIOKO_SILENT=1 RADIOKO_RB_CLICK="http://127.0.0.1:$port/rb/json/url/"
+export RADIOKO_SELFTEST="$out" RADIOKO_SILENT=1
 export RADIOKO_LANG="${RADIOKO_LANG:-en}"
 # (a home of its own: the test never touches the favorites of whoever runs it)
 export XDG_DATA_HOME="$out/.xdg/data" XDG_CACHE_HOME="$out/.xdg/cache" XDG_CONFIG_HOME="$out/.xdg/config"

@@ -38,8 +38,7 @@ meson setup build && meson install -C build # or installed (prefix /usr/local)
 ## Tests
 
 All tests are silent. The app plays into GStreamer's `fakesink`, muted, and every stream in a test is silence made on the
-spot. Store screenshots show radioko.com's real lists, but the streams are replaced by local silence, and Radio Browser's
-play counter by a local stand-in, so no test play is ever counted.
+spot. Store screenshots show radioko.com's real lists, but the streams are replaced by local silence.
 
 ```sh
 meson test -C build            # rules, search (held to radioko.com's own search), desktop file, metainfo
@@ -52,9 +51,9 @@ On Linux run them in a virtual screen with a session bus:
 `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" tests/selftest.sh out/fake`.
 
 The self-test waits for the lists and logos, then plays a station. Its own stream is missing, so the app falls back to
-the station's other quality; this checks that Radio Browser hears of the play exactly once. It then checks MPRIS
-(status, title, art), AAC, HLS in MPEG-TS, and a short file posing as a live stream, which must end in an error and is
-never counted. After that it covers a favorite, search, the country list, stop, and the narrow layout. It writes
+the station's other quality; this checks that the app asks nothing of Radio Browser (no play is reported to anyone). It
+then checks MPRIS (status, title, art), AAC, HLS in MPEG-TS, and a short file posing as a live stream, which must end in
+an error and is never counted (not in recently played). After that it covers a favorite, search, the country list, stop, and the narrow layout. It writes
 `result.json` and the screenshots, and exits non-zero if any check fails.
 
 Settings for it (environment):
@@ -194,8 +193,8 @@ snapcraft.io/radioko/listing:
 - **Sends:**
   - radioko.com: the lists, and the logos radioko hosts;
   - each station's own stream, when it plays;
-  - Radio Browser (`all.api.radio-browser.info/json/url/<id>`): one GET per press, when sound comes, as its terms ask.
-    Never for a station of radioko's own registry.
+  - nothing else: no play is reported to anyone (owner, 29 Nov 2026; earlier versions sent one GET per press to Radio
+    Browser's counter, `all.api.radio-browser.info/json/url/<id>`, as its terms ask).
   - Its User-Agent is `radioko-linux/<version> (+https://radioko.com)`.
 - **Keeps, on the computer only:**
   - the country picked, favorites, recently played and the volume, in `<user data dir>/radioko/state.json`;

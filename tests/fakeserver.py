@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# radioko for Linux: a stand-in for radioko.com and Radio Browser on 127.0.0.1, for the silent self-test. Every stream it
+# radioko for Linux: a stand-in for radioko.com on 127.0.0.1, for the silent self-test. Every stream it
 # serves is silence made on the spot with ffmpeg (MP3 and AAC sent on and on like a live station, with a title every few
 # seconds as Icecast sends it; an HLS playlist), so nothing a test plays can be heard, and no real station or counter is
-# asked. Radio Browser's play counter is /rb/json/url/<uuid>; /_hits says which ids it heard.
+# asked (the app reports no play to anyone since 29 Nov 2026: there is no Radio Browser counter to stand in for).
 #   python3 tests/fakeserver.py --media <dir> --ready <file>   (writes the port into <file> when it serves)
 import argparse
 import json
@@ -14,7 +14,6 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-HITS = []
 STATE = {'port': 0, 'media': ''}
 
 
@@ -55,7 +54,7 @@ def lists(port, have):
     v4 = '11111111-2222-4333-8444-555555555555'
     v7 = '019a1b2c-3d4e-7f00-8a00-0123456789ab'
     stations = [
-        # its own stream is gone: the app goes on to its other quality, and Radio Browser hears of the play once
+        # its own stream is gone: the app goes on to its other quality
         {'slug': 'us/test-fm', 'name': 'Test FM', 'stream': f'{base}/gone.mp3', 'hls': 0, 'f': 'mp3', 'uuid': v4, 'logo': logo[0],
          'm': 'Pop · Testville', 'alts': [{'stream': f'{base}/live/silence.mp3', 'hls': 0, 'f': 'mp3'}]},
         {'slug': 'us/jazz-test', 'name': 'Jazz Test Radio', 'stream': f'{base}/live/silence.mp3', 'hls': 0, 'f': 'mp3', 'uuid': v7,
@@ -101,11 +100,6 @@ class Handler(BaseHTTPRequestHandler):
         media = STATE['media']
         if path in STATE['lists']:
             self._send(200, json.dumps(STATE['lists'][path]).encode())
-        elif path.startswith('/rb/json/url/'):
-            HITS.append(path.rsplit('/', 1)[-1])
-            self._send(200, b'[{"ok":"true"}]')
-        elif path == '/_hits':
-            self._send(200, json.dumps(HITS).encode())
         elif path.startswith('/logos/') and path.endswith('.webp'):
             n = int(path[-6]) - 1
             f = os.path.join(media, f'logo{n}.webp')

@@ -1,6 +1,7 @@
 # radioko for Linux: what the app asks the network for, off the main thread: radioko.com's lists (a copy kept for a start
-# without the network), the logos radioko hosts (kept as PNG files, which the desktop's media controls can read too), and
-# Radio Browser's play counter. Nothing else leaves the app: no account, no tracking.
+# without the network) and the logos radioko hosts (kept as PNG files, which the desktop's media controls can read too).
+# Nothing else leaves the app: no account, no tracking, and no play reported to anyone (since 29 Nov 2026 not to Radio
+# Browser either).
 import hashlib
 import json
 import os
@@ -63,16 +64,6 @@ def get_json(path, cb):
                     _later(cb, json.load(f), True)
             except Exception:  # noqa: BLE001
                 _later(cb, None, False)
-    _pool.submit(work)
-
-
-def ping(url):
-    """A GET whose answer nobody reads (Radio Browser's play counter)."""
-    def work():
-        try:
-            _get(url, timeout=10)
-        except Exception:  # noqa: BLE001 (a counter only)
-            pass
     _pool.submit(work)
 
 

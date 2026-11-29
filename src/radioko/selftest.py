@@ -6,7 +6,7 @@ import json
 import os
 import time
 import traceback
-import urllib.request
+from urllib.parse import urlsplit
 
 import gi
 
@@ -15,7 +15,7 @@ gi.require_version('Adw', '1')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Adw, Gio, GLib, Graphene, Gtk, PangoCairo  # noqa: E402
 
-from . import rules  # noqa: E402
+from . import net  # noqa: E402
 
 
 def shot(widget, path):
@@ -49,6 +49,15 @@ def run(app, out):
     except Exception:  # noqa: BLE001
         pass
     result = {'ok': False, 'checks': {}, 'shots': {}, 'started': time.strftime('%Y-%m-%dT%H:%M:%S')}
+    # every address the app itself asks for (net.py): none may be Radio Browser's, no play is reported to anyone (owner,
+    # 29 Nov 2026)
+    asked = []
+    get = net._get
+
+    def recorded(url, *a, **k):
+        asked.append(url)
+        return get(url, *a, **k)
+    net._get = recorded
     win = app.win
     query = os.environ.get('RADIOKO_SELFTEST_QUERY', 'jazz')
     narrow = os.environ.get('RADIOKO_SELFTEST_NARROW', '412x760')
@@ -155,7 +164,6 @@ def run(app, out):
     def play():
         want = os.environ.get('RADIOKO_SELFTEST_STATION', '')
         st = next((s for s in win.stations if s['slug'] == want), win.stations[0])
-        clicks = len(_hits())
         win.play_station(st, win.stations)
 
         def then(ok):
@@ -164,16 +172,14 @@ def run(app, out):
             check('silent', p.silent and p.pipe.get_property('mute') and p.pipe.get_property('audio-sink') is not None,
                   'fakesink, muted')
             if ok:
-                later(2500, lambda: (_after_play(st, clicks), go()))
+                later(2500, lambda: (_after_play(st), go()))
             else:
                 go()
         wait_for(lambda: app.player.state == 'live', 45, then, 'plays')
 
-    def _after_play(st, clicks):
-        hits = _hits()
-        if hits is not None and os.environ.get('RADIOKO_RB_CLICK', '').startswith('http://127.0.0.1'):
-            want = 1 if rules.counts_at_radio_browser(st) else 0
-            check('radio-browser click', len(hits) - clicks == want, f'{len(hits) - clicks} count(s) for {st.get("uuid") or "no uuid"}')
+    def _after_play(st):
+        rb = [u for u in asked if (urlsplit(u).hostname or '').endswith('radio-browser.info')]
+        check('no play reported', not rb, f'{len(rb)} request(s) to Radio Browser' if rb else f'{len(asked)} requests, none to Radio Browser')
         recent = win.store.recent and win.store.recent[0]['slug'] == st['slug']
         check('recently played', recent)
         screenshot('playing')
@@ -223,15 +229,13 @@ def run(app, out):
     def formats():
         # tests: other kinds of stream, each to its expected end (RADIOKO_SELFTEST_ALSO="us/test-hls=live us/test-short=error")
         todo = [x.split('=', 1) for x in os.environ.get('RADIOKO_SELFTEST_ALSO', '').split() if '=' in x]
-        before = _hits()
         bar, queue = win.bar_station, win.queue
 
         def one():
             if not todo:
-                after = _hits()
                 short = next((s for s in win.stations if s['slug'] == 'us/test-short'), None)
-                if short and before is not None and after is not None:
-                    check('short file not counted', after.count(short['uuid']) == before.count(short['uuid']))
+                if short:
+                    check('short file not counted', all(x.get('slug') != short['slug'] for x in win.store.recent or []))
                 win.bar_station, win.queue = bar, queue
                 win.play_station(bar, queue)
                 wait_for(lambda: app.player.state == 'live', 45, lambda ok: go(), 'plays again')
@@ -330,16 +334,3 @@ def run(app, out):
         wait_for(lambda: win.get_width() <= w + 2 and win.switcher_bar.get_reveal(), 5, then, 'narrow layout')
 
     later(100, go)
-
-
-def _hits():
-    """Tests with a local stand-in for Radio Browser (tests/fakeserver.py): the counts it heard."""
-    base = os.environ.get('RADIOKO_RB_CLICK', '')
-    if not base.startswith('http://127.0.0.1'):
-        return []
-    try:
-        root = base.split('/rb/')[0]
-        with urllib.request.urlopen(f'{root}/_hits', timeout=5) as res:  # noqa: S310 (loopback test server)
-            return json.loads(res.read().decode())
-    except Exception:  # noqa: BLE001
-        return None

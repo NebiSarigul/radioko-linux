@@ -1,15 +1,14 @@
 # radioko for Linux: the rules every radioko app follows (the browser extension's extension/lib.js and the TV app), here
 # without GTK so the tests can run them anywhere. The station lists are radioko.com's own JSON (/ext/editions.json and
 # /ext/<edition>.json); a station's streams are HTTPS only, an http stream reaches the app only as the relay's signed
-# https address radioko's build wrote in its place; a play is counted at Radio Browser as its terms ask.
+# https address radioko's build wrote in its place; no play is reported to anyone (owner, 29 Nov 2026: not to Radio Browser
+# either).
 import os
 import re
 import unicodedata
 from urllib.parse import quote, urlsplit
 
 ORIGIN = os.environ.get('RADIOKO_ORIGIN', 'https://radioko.com').rstrip('/')
-# Radio Browser's terms ask directories to count a play: the only request to anyone but radioko and the stations
-RB_CLICK = os.environ.get('RADIOKO_RB_CLICK', 'https://all.api.radio-browser.info/json/url/')
 # tests only: a local stand-in for radioko.com on the loopback address may hand out plain-http streams
 LOOPBACK_TEST = ORIGIN.startswith('http://127.0.0.1:')
 RELAY = re.compile(r'/s/[A-Za-z0-9_-]{8,4000}\.[A-Za-z0-9_-]{43}$')
@@ -117,12 +116,6 @@ def clean_station(x):
 def remember(lst, st, size):
     """A kept list with the newest first and each station once."""
     return [st, *[x for x in (lst if isinstance(lst, list) else []) if isinstance(x, dict) and x.get('slug') != st['slug']]][:size]
-
-
-def counts_at_radio_browser(st):
-    """Radio Browser hears of a play of its own records: a station of radioko's registry has a version-7 id it does not know."""
-    u = st.get('uuid') or ''
-    return len(u) == 36 and u[14] != '7'
 
 
 # ---------- languages and the first country ----------
